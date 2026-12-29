@@ -242,7 +242,7 @@ h1:focus { outline: none; }
     if (s.step === 'awal') {
       h = '<span class="tile blue">' + IKON.kartu + '</span>' +
         '<h1 tabindex="-1">Tempel kartu Anda di reader</h1>' +
-        '<p class="lead">Nama Anda langsung tercatat sebagai pelaku. Tidak ada yang perlu diketik, dan HP tidak dipakai.</p>';
+        '<p class="lead">Nama Anda langsung tercatat di sistem. Tidak ada yang perlu diketik, dan HP tidak dipakai.</p>';
     } else if (s.step === 'scan') {
       h = '<span class="tile blue">' + IKON.qr + '</span>' +
         '<span class="pill green">Kartu terbaca: Andi, Divisi Technical</span>' +
@@ -309,7 +309,7 @@ h1:focus { outline: none; }
     var p = pinjam();
     var selesai = s.step === 'selesai';
     var baris = [
-      ['Pelaku', s.step !== 'awal' ? 'Andi, Divisi Technical' : 'Menunggu kartu', s.step !== 'awal'],
+      ['Peminjam', s.step !== 'awal' ? 'Andi, Divisi Technical' : 'Menunggu kartu', s.step !== 'awal'],
       ['Barang', ada ? u.nama + ' (' + u.kode.replace(/-/g, '\u2011') + ')' : 'Menunggu scan', ada],
       ['Aksi', ada ? (p ? 'Pinjam' : 'Kembali') : 'Ditentukan sistem', ada],
       ['Keperluan', !ada ? 'Menunggu' : p ? (s.keperluan || 'Belum diisi') : 'Tidak perlu', ada && p && !!s.keperluan],
