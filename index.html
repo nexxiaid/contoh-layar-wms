@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Contoh layar meja transaksi WMS AMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0F1B2D; --muted: #51607A; --line: #DDE3EC; --bg: #F3F5F9;
+  --blue: #2447D6; --blue-ink: #16309A; --blue-soft: #E9EEFD;
+  --green: #0F6B45; --green-soft: #E4F5EC;
+  --amber: #7A4A00; --amber-soft: #FFF2D9;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink); background: var(--bg);
+}
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #F2A900; outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 32px; background: #FFFFFF; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 14px; }
+.mark { display: inline-flex; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--blue); align-items: center; justify-content: center; }
+.brand b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.brand small { display: block; font-size: 14px; color: var(--muted); }
+.top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+.pill { display: inline-block; font-size: 14px; font-weight: 700; padding: 8px 14px; border-radius: 999px; }
+.pill.amber { color: var(--amber); background: var(--amber-soft); }
+.pill.green { color: var(--green); background: var(--green-soft); }
+.pill.blue { color: var(--blue-ink); background: var(--blue-soft); }
+
+.btn { min-height: 48px; padding: 0 18px; border-radius: 12px; font-size: 15px; font-weight: 700; border: 0; }
+.btn.ghost { min-height: 44px; border: 1.5px solid #8793A6; background: #FFFFFF; color: var(--ink); }
+.btn.ghost:hover { background: #F3F5F9; }
+.btn.primary { min-height: 56px; padding: 0 30px; border-radius: 14px; background: var(--blue); color: #FFFFFF; font-size: 18px; }
+.btn.primary:hover { background: #1C3AB8; }
+.btn.white { background: #FFFFFF; color: var(--ink); }
+.btn.white:hover { background: var(--blue-soft); }
+
+.steps { list-style: none; margin: 0; padding: 20px 32px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.step { display: flex; flex-direction: column; gap: 12px; }
+.step .bar { height: 4px; border-radius: 4px; background: #D5DCE6; }
+.step .lbl { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.step .dot { display: inline-flex; flex: none; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: #E6EBF2; color: var(--muted); }
+.step.now .bar { background: var(--blue); }
+.step.now .lbl { color: var(--ink); }
+.step.now .dot { background: var(--blue); color: #FFFFFF; }
+.step.done .bar { background: var(--green); }
+.step.done .lbl { color: var(--green); }
+.step.done .dot { background: var(--green-soft); color: var(--green); }
+.step-now { display: none; margin: 10px 16px 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+
+.wrap { flex: 1; display: flex; flex-wrap: wrap; gap: 24px; padding: 20px 32px 28px; align-items: stretch; }
+.left { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 8px 24px rgba(15, 27, 45, 0.06); }
+.screen { flex: 1; min-height: 400px; padding: 36px 44px; display: flex; flex-direction: column; justify-content: center; }
+.stack { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.tile { display: inline-flex; width: 88px; height: 88px; border-radius: 24px; align-items: center; justify-content: center; }
+.tile.blue { background: var(--blue-soft); }
+.tile.amber { background: var(--amber-soft); }
+.tile.green { background: var(--green-soft); }
+
+h1 { margin: 0; font-size: clamp(28px, 3.6vw, 46px); line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; }
+h1.unit { font-size: clamp(24px, 2.8vw, 36px); line-height: 1.15; }
+h1:focus { outline: none; }
+.lead { margin: 0; font-size: 19px; line-height: 1.5; color: var(--muted); max-width: 32em; }
+.lead.ink { color: var(--ink); }
+.meta { margin: 6px 0 0; font-size: 17px; color: var(--muted); }
+.note { margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); max-width: 36em; }
+.warn { margin: 0; font-size: 16px; line-height: 1.45; font-weight: 600; color: var(--amber); background: var(--amber-soft); padding: 12px 16px; border-radius: 12px; }
+
+.form { display: flex; flex-wrap: wrap; gap: 16px; width: 100%; }
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 15px; font-weight: 600; }
+.field.wide { flex: 2 1 260px; }
+.field.narrow { flex: 1 1 200px; }
+.field input { font: inherit; font-weight: 500; font-size: 18px; min-height: 52px; width: 100%; padding: 12px 16px; border: 1.5px solid #8793A6; border-radius: 12px; color: var(--ink); background: #FFFFFF; }
+
+.tools { background: var(--ink); color: #FFFFFF; border-radius: 16px; padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.tools .txt { flex: 1 1 280px; min-width: 0; }
+.tools h2 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
+.tools p { margin: 0; font-size: 15px; line-height: 1.45; color: #C7D1DE; }
+.tools .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.tools .btns:empty { display: none; }
+
+.aside { flex: 1 1 320px; min-width: 0; padding: 24px 28px 12px; }
+.aside h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+.aside p { margin: 6px 0 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.rows { margin: 0; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid #E6EBF2; font-size: 15px; line-height: 1.4; }
+.row dt { flex: 0 1 auto; min-width: 0; color: var(--muted); }
+.row dd { margin: 0; text-align: right; font-weight: 500; color: var(--muted); overflow-wrap: break-word; }
+.row dd.on { font-weight: 700; color: var(--ink); }
+
+@media (max-width: 720px) {
+  .top { padding: 12px 16px; }
+  .steps { padding: 16px 16px 0; gap: 8px; }
+  .step .lbl { display: none; }
+  .step-now { display: block; }
+  .wrap { padding: 16px 16px 24px; gap: 16px; }
+  .screen { min-height: 0; padding: 28px 22px; }
+  .tile { width: 72px; height: 72px; border-radius: 20px; }
+  .lead { font-size: 17px; }
+  .tools { padding: 16px; }
+  .tools .btns { width: 100%; }
+  .tools .btns .btn { flex: 1 1 100%; }
+  .btn.primary { width: 100%; }
+  .aside { padding: 20px 20px 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stack { animation: masuk 0.22s ease-out; }
+  @keyframes masuk { from { opacity: 0; transform: translateY(6px); } }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
+    </span>
+    <span><b>WMS AMS</b><small>Meja transaksi gudang</small></span>
+  </div>
+  <div class="top-right">
+    <span class="pill amber">Contoh tampilan, datanya hanya contoh</span>
+    <button class="btn ghost" type="button" data-act="ulang">Mulai dari awal</button>
+  </div>
+</header>
+
+<ol class="steps" id="langkah" aria-label="Langkah transaksi"></ol>
+<p class="step-now" id="langkah-kini"></p>
+
+<main class="wrap">
+  <div class="left">
+    <section class="card screen" id="layar" aria-live="polite"></section>
+    <section class="tools" aria-label="Alat di meja">
+      <div class="txt">
+        <h2>Alat di meja</h2>
+        <p id="petunjuk"></p>
+      </div>
+      <div class="btns" id="alat"></div>
+    </section>
+  </div>
+  <aside class="card aside">
+    <h2>Yang tercatat di sistem</h2>
+    <p>Terisi sendiri, tanpa diketik ulang.</p>
+    <dl class="rows" id="catatan"></dl>
+  </aside>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var UNITS = [
+    { kode: 'AMS-D-00001', nama: 'APC SRV1KI-E Easy UPS 1000 VA', nilai: 'Rp4.500.000', status: 'Di rak', over: false },
+    { kode: 'AMS-D-00031', nama: 'UPS 20 kVA', nilai: 'Rp62.000.000', status: 'Di rak', over: true },
+    { kode: 'AMS-D-00004', nama: 'Switch 24 port', nilai: 'Rp6.000.000', status: 'Dipinjam', over: false }
+  ];
+  var LANGKAH = ['Tempel kartu', 'Scan barang', 'Lengkapi', 'Tersimpan'];
+  var URUT = { awal: 0, scan: 1, isi: 2, kembali: 2, setuju: 2, selesai: 3 };
+  var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var NBSP = '\u00A0';
+
+  var IKON = {
+    kartu: '<svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#2447D6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="14" width="26" height="19" rx="3.5"/><path d="M4 21.5h26"/><path d="M35.5 17.5c1.8 1.8 2.8 4 2.8 6.5s-1 4.7-2.8 6.5"/><path d="M40.5 13.5c2.8 2.8 4.3 6.4 4.3 10.5s-1.5 7.7-4.3 10.5"/></svg>',
+    qr: '<svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#2447D6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="13" height="13" rx="2.5"/><rect x="28" y="7" width="13" height="13" rx="2.5"/><rect x="7" y="28" width="13" height="13" rx="2.5"/><path d="M28 28h5v5h-5z"/><path d="M38 28h3"/><path d="M36 38h5v3"/><path d="M28 39v2"/></svg>',
+    atasan: '<svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#7A4A00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="16" r="7.5"/><path d="M6 41c1-8 6.5-12.5 14-12.5 3 0 5.7.7 8 2"/><path d="M30 37l4.500 4.500 8.500-10"/></svg>',
+    cek: '<svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#0F6B45" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M15.500 24.500l6 6 11.500-13"/></svg>'
+  };
+
+  var el = {
+    langkah: document.getElementById('langkah'),
+    langkahKini: document.getElementById('langkah-kini'),
+    layar: document.getElementById('layar'),
+    alat: document.getElementById('alat'),
+    petunjuk: document.getElementById('petunjuk'),
+    catatan: document.getElementById('catatan')
+  };
+
+  function dua(n) { return String(n).padStart(2, '0'); }
+
+  function tujuhHari() {
+    var d = new Date();
+    d.setDate(d.getDate() + 7);
+    return d.getFullYear() + '-' + dua(d.getMonth() + 1) + '-' + dua(d.getDate());
+  }
+
+  function tgl(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return 'Belum diisi';
+    return Number(m[3]) + NBSP + BULAN[Number(m[2]) - 1] + NBSP + m[1];
+  }
+
+  function sekarang() {
+    var d = new Date();
+    return d.getDate() + NBSP + BULAN[d.getMonth()] + NBSP + d.getFullYear() + ', ' + dua(d.getHours()) + '.' + dua(d.getMinutes());
+  }
+
+  function esc(t) {
+    return String(t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function baru() {
+    return { step: 'awal', unit: null, keperluan: 'Project A', kembali: tujuhHari(), setuju: false, waktu: '' };
+  }
+
+  var s = baru();
+
+  function pinjam() { return !!s.unit && s.unit.status === 'Di rak'; }
+  function butuhSetuju() { return pinjam() && s.unit.over; }
+
+  function gambarLangkah() {
+    var selesai = s.step === 'selesai';
+    var urut = URUT[s.step];
+    el.langkah.innerHTML = LANGKAH.map(function (label, i) {
+      var done = selesai || i < urut;
+      var now = !selesai && i === urut;
+      var kelas = now ? ' now' : done ? ' done' : '';
+      return '<li class="step' + kelas + '"' + (now ? ' aria-current="step"' : '') + '>' +
+        '<span class="bar"></span>' +
+        '<span class="lbl"><span class="dot">' + (i + 1) + '</span><span>' + label + '</span></span></li>';
+    }).join('');
+    el.langkahKini.textContent = selesai
+      ? 'Selesai, semua langkah tercatat'
+      : 'Langkah ' + (urut + 1) + ' dari 4: ' + LANGKAH[urut];
+  }
+
+  function gambarLayar() {
+    var u = s.unit || {};
+    var h = '';
+    if (s.step === 'awal') {
+      h = '<span class="tile blue">' + IKON.kartu + '</span>' +
+        '<h1 tabindex="-1">Tempel kartu Anda di reader</h1>' +
+        '<p class="lead">Nama Anda langsung tercatat sebagai pelaku. Tidak ada yang perlu diketik, dan HP tidak dipakai.</p>';
+    } else if (s.step === 'scan') {
+      h = '<span class="tile blue">' + IKON.qr + '</span>' +
+        '<span class="pill green">Kartu terbaca: Andi, Divisi Technical</span>' +
+        '<h1 tabindex="-1">Halo, Andi. Scan QR di barangnya</h1>' +
+        '<p class="lead">Sistem membaca status barang, lalu menentukan sendiri apakah ini pinjam atau kembali.</p>';
+    } else if (s.step === 'isi') {
+      h = '<span class="pill blue">Barang sedang di rak, jadi dicatat sebagai pinjam</span>' +
+        '<div><h1 class="unit" tabindex="-1">' + esc(u.nama) + '</h1>' +
+        '<p class="meta">' + esc(u.kode) + ' · nilai ' + esc(u.nilai) + '</p></div>' +
+        (butuhSetuju() ? '<p class="warn">Nilainya di atas batas (usulan: Rp25 juta), jadi perlu persetujuan atasan.</p>' : '') +
+        '<div class="form">' +
+        '<label class="field wide">Untuk keperluan apa<input type="text" data-field="keperluan" value="' + esc(s.keperluan) + '" autocomplete="off"></label>' +
+        '<label class="field narrow">Kembali paling lambat<input type="date" data-field="kembali" value="' + esc(s.kembali) + '"></label>' +
+        '</div>' +
+        '<button class="btn primary" type="button" data-act="simpan">' + (butuhSetuju() ? 'Lanjut ke persetujuan atasan' : 'Simpan pinjaman') + '</button>';
+    } else if (s.step === 'kembali') {
+      h = '<span class="pill blue">Barang sedang dipinjam, jadi dicatat sebagai kembali</span>' +
+        '<div><h1 class="unit" tabindex="-1">' + esc(u.nama) + '</h1>' +
+        '<p class="meta">' + esc(u.kode) + ' · dipinjam atas nama Andi</p></div>' +
+        '<p class="lead">Setelah disimpan, unit masuk antrean periksa dulu sebelum kembali ke rak.</p>' +
+        '<button class="btn primary" type="button" data-act="simpan">Simpan pengembalian</button>';
+    } else if (s.step === 'setuju') {
+      h = '<span class="tile amber">' + IKON.atasan + '</span>' +
+        '<span class="pill amber">Menunggu persetujuan</span>' +
+        '<h1 tabindex="-1">Atasan tempel kartunya di reader ini</h1>' +
+        '<p class="lead">' + esc(u.nama) + ' bernilai ' + esc(u.nilai) + '. Atasan Divisi Technical menyetujui di tempat dengan kartunya sendiri, seperti di bank.</p>';
+    } else {
+      var ringkas = pinjam()
+        ? 'Andi meminjam ' + u.nama + ' untuk ' + (s.keperluan || 'keperluan yang belum diisi') + ', kembali paling lambat ' + tgl(s.kembali) + '.'
+        : 'Andi mengembalikan ' + u.nama + '. Unit masuk antrean periksa.';
+      h = '<span class="tile green">' + IKON.cek + '</span>' +
+        '<h1 tabindex="-1">Tersimpan</h1>' +
+        '<p class="lead ink">' + esc(ringkas) + '</p>' +
+        '<p class="note">Di sistem asli, layar ini kembali ke awal sendiri supaya transaksi berikutnya tidak tercatat atas nama orang sebelumnya.</p>' +
+        '<button class="btn primary" type="button" data-act="ulang">Transaksi berikutnya</button>';
+    }
+    el.layar.innerHTML = '<div class="stack">' + h + '</div>';
+  }
+
+  function gambarAlat() {
+    var semua = [
+      { act: 'kartu', label: 'Tempel kartu karyawan', on: s.step === 'awal' },
+      { act: 'scan0', label: 'Scan unit di rak', on: s.step === 'scan' },
+      { act: 'scan1', label: 'Scan unit bernilai tinggi', on: s.step === 'scan' },
+      { act: 'scan2', label: 'Scan unit yang sedang dipinjam', on: s.step === 'scan' },
+      { act: 'atasan', label: 'Tempel kartu atasan', on: s.step === 'setuju' }
+    ];
+    el.alat.innerHTML = semua.filter(function (t) { return t.on; }).map(function (t) {
+      return '<button class="btn white" type="button" data-act="' + t.act + '">' + t.label + '</button>';
+    }).join('');
+    el.petunjuk.textContent = {
+      awal: 'Di sistem asli kartu ditempel ke reader. Di contoh ini, tekan tombolnya.',
+      scan: 'Di sistem asli QR barang di-scan. Di contoh ini, pilih salah satu barang.',
+      isi: 'Langkah ini diisi di layar, tanpa alat. Ubah isian bila perlu, lalu tekan tombol biru.',
+      kembali: 'Langkah ini cukup dikonfirmasi di layar, tanpa alat.',
+      setuju: 'Di sistem asli atasan menempelkan kartunya ke reader. Di contoh ini, tekan tombolnya.',
+      selesai: 'Transaksi sudah tercatat. Coba lagi dengan barang lain untuk melihat alur yang berbeda.'
+    }[s.step];
+  }
+
+  function gambarCatatan() {
+    var u = s.unit || {};
+    var ada = !!s.unit;
+    var p = pinjam();
+    var selesai = s.step === 'selesai';
+    var baris = [
+      ['Pelaku', s.step !== 'awal' ? 'Andi, Divisi Technical' : 'Menunggu kartu', s.step !== 'awal'],
+      ['Barang', ada ? u.nama + ' (' + u.kode.replace(/-/g, '\u2011') + ')' : 'Menunggu scan', ada],
+      ['Aksi', ada ? (p ? 'Pinjam' : 'Kembali') : 'Ditentukan sistem', ada],
+      ['Keperluan', !ada ? 'Menunggu' : p ? (s.keperluan || 'Belum diisi') : 'Tidak perlu', ada && p && !!s.keperluan],
+      ['Batas kembali', !ada ? 'Menunggu' : p ? tgl(s.kembali) : 'Tidak perlu', ada && p && !!s.kembali],
+      ['Persetujuan', !ada ? 'Menunggu' : !butuhSetuju() ? 'Tidak perlu' : s.setuju ? 'Atasan Divisi Technical' : 'Menunggu atasan', butuhSetuju() && s.setuju],
+      ['Status barang', !ada ? 'Menunggu' : selesai ? (p ? 'Dipinjam' : 'Diperiksa') : u.status, ada],
+      ['Waktu simpan', s.waktu || 'Belum disimpan', !!s.waktu]
+    ];
+    el.catatan.innerHTML = baris.map(function (b) {
+      return '<div class="row"><dt>' + b[0] + '</dt><dd' + (b[2] ? ' class="on"' : '') + '>' + esc(b[1]) + '</dd></div>';
+    }).join('');
+  }
+
+  function gambar(pindahFokus) {
+    gambarLangkah();
+    gambarLayar();
+    gambarAlat();
+    gambarCatatan();
+    if (!pindahFokus) return;
+    var judul = el.layar.querySelector('h1');
+    if (judul) judul.focus({ preventScroll: true });
+    if (el.layar.getBoundingClientRect().top < 0) {
+      var halus = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.layar.scrollIntoView({ block: 'start', behavior: halus ? 'smooth' : 'auto' });
+    }
+  }
+
+  function simpanAkhir(setuju) {
+    s.step = 'selesai';
+    s.setuju = setuju;
+    s.waktu = sekarang();
+  }
+
+  function scan(i) {
+    s.unit = UNITS[i];
+    s.step = s.unit.status === 'Di rak' ? 'isi' : 'kembali';
+  }
+
+  var AKSI = {
+    kartu: function () { if (s.step === 'awal') s.step = 'scan'; },
+    scan0: function () { if (s.step === 'scan') scan(0); },
+    scan1: function () { if (s.step === 'scan') scan(1); },
+    scan2: function () { if (s.step === 'scan') scan(2); },
+    simpan: function () {
+      if (s.step !== 'isi' && s.step !== 'kembali') return;
+      if (butuhSetuju()) s.step = 'setuju'; else simpanAkhir(false);
+    },
+    atasan: function () { if (s.step === 'setuju') simpanAkhir(true); },
+    ulang: function () { s = baru(); }
+  };
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act]');
+    if (!t || !AKSI[t.dataset.act]) return;
+    AKSI[t.dataset.act]();
+    gambar(true);
+  });
+
+  el.layar.addEventListener('input', function (e) {
+    var f = e.target.dataset.field;
+    if (f !== 'keperluan' && f !== 'kembali') return;
+    s[f] = e.target.value;
+    gambarCatatan();
+  });
+
+  gambar(false);
+})();
+</script>
+</body>
+</html>
