@@ -14,6 +14,7 @@
   --blue: #2447D6; --blue-ink: #16309A; --blue-soft: #E9EEFD;
   --green: #0F6B45; --green-soft: #E4F5EC;
   --amber: #7A4A00; --amber-soft: #FFF2D9;
+  --red: #A3261B; --red-soft: #FBE9E7;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -36,6 +37,7 @@ button { font: inherit; cursor: pointer; }
 .pill.amber { color: var(--amber); background: var(--amber-soft); }
 .pill.green { color: var(--green); background: var(--green-soft); }
 .pill.blue { color: var(--blue-ink); background: var(--blue-soft); }
+.pill.red { color: var(--red); background: var(--red-soft); }
 
 .btn { min-height: 48px; padding: 0 18px; border-radius: 12px; font-size: 15px; font-weight: 700; border: 0; }
 .btn.ghost { min-height: 44px; border: 1.5px solid #8793A6; background: #FFFFFF; color: var(--ink); }
@@ -44,6 +46,11 @@ button { font: inherit; cursor: pointer; }
 .btn.primary:hover { background: #1C3AB8; }
 .btn.white { background: #FFFFFF; color: var(--ink); }
 .btn.white:hover { background: var(--blue-soft); }
+.btn.ghost.big { min-height: 52px; padding: 0 22px; font-size: 16px; }
+.btn.ok { background: var(--green); color: #FFFFFF; }
+.btn.ok:hover { background: #0B5637; }
+.btn.no { background: #FFFFFF; color: var(--red); border: 1.5px solid var(--red); }
+.btn.no:hover { background: var(--red-soft); }
 
 .steps { list-style: none; margin: 0; padding: 20px 32px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .step { display: flex; flex-direction: column; gap: 12px; }
@@ -67,6 +74,7 @@ button { font: inherit; cursor: pointer; }
 .tile.blue { background: var(--blue-soft); }
 .tile.amber { background: var(--amber-soft); }
 .tile.green { background: var(--green-soft); }
+.tile.red { background: var(--red-soft); }
 
 h1 { margin: 0; font-size: clamp(28px, 3.6vw, 46px); line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; }
 h1.unit { font-size: clamp(24px, 2.8vw, 36px); line-height: 1.15; }
@@ -99,7 +107,22 @@ h1:focus { outline: none; }
 .row dd { margin: 0; text-align: right; font-weight: 500; color: var(--muted); overflow-wrap: break-word; }
 .row dd.on { font-weight: 700; color: var(--ink); }
 
+.duo { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 40px; width: 100%; }
+.duo > .stack { flex: 1 1 320px; min-width: 0; }
+.hp { flex: 0 1 300px; min-width: 0; }
+.hp-label { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.hp-body { display: flex; flex-direction: column; gap: 12px; padding: 20px 16px 16px; background: #FFFFFF; border: 8px solid var(--ink); border-radius: 34px; box-shadow: 0 14px 30px rgba(15, 27, 45, 0.18); }
+.hp-body h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.hp-body .who { margin: -6px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.hp-rows { margin: 0; font-size: 14px; line-height: 1.4; }
+.hp-rows div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #E6EBF2; }
+.hp-rows dt { color: var(--muted); }
+.hp-rows dd { margin: 0; text-align: right; font-weight: 700; }
+.hp-btns { display: flex; gap: 8px; }
+.hp-btns .btn { flex: 1; padding: 0 10px; }
+
 @media (max-width: 720px) {
+  .hp { flex-basis: 100%; }
   .top { padding: 12px 16px; }
   .steps { padding: 16px 16px 0; gap: 8px; }
   .step .lbl { display: none; }
@@ -166,7 +189,7 @@ h1:focus { outline: none; }
     { kode: 'AMS-D-00004', nama: 'Switch 24 port', nilai: 'Rp6.000.000', status: 'Dipinjam', over: false }
   ];
   var LANGKAH = ['Tempel kartu', 'Scan barang', 'Lengkapi', 'Tersimpan'];
-  var URUT = { awal: 0, scan: 1, isi: 2, kembali: 2, setuju: 2, selesai: 3 };
+  var URUT = { awal: 0, scan: 1, isi: 2, kembali: 2, setuju: 2, jauh: 2, selesai: 3, ditolak: 3 };
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var NBSP = '\u00A0';
 
@@ -212,10 +235,12 @@ h1:focus { outline: none; }
   }
 
   function baru() {
-    return { step: 'awal', unit: null, keperluan: 'Project A', kembali: tujuhHari(), setuju: false, waktu: '' };
+    return { step: 'awal', unit: null, keperluan: 'Project A', kembali: tujuhHari(), setuju: false, tolak: false, cara: '', waktu: '' };
   }
 
   var s = baru();
+
+  IKON.tolak = '<svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#A3261B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M17.5 17.5l13 13"/><path d="M30.5 17.5l-13 13"/></svg>';
 
   function pinjam() { return !!s.unit && s.unit.status === 'Di rak'; }
   function butuhSetuju() { return pinjam() && s.unit.over; }
@@ -239,6 +264,7 @@ h1:focus { outline: none; }
   function gambarLayar() {
     var u = s.unit || {};
     var h = '';
+    var hp = '';
     if (s.step === 'awal') {
       h = '<span class="tile blue">' + IKON.kartu + '</span>' +
         '<h1 tabindex="-1">Tempel kartu Anda di reader</h1>' +
@@ -268,18 +294,46 @@ h1:focus { outline: none; }
       h = '<span class="tile amber">' + IKON.atasan + '</span>' +
         '<span class="pill amber">Menunggu persetujuan</span>' +
         '<h1 tabindex="-1">Atasan tempel kartunya di reader ini</h1>' +
-        '<p class="lead">' + esc(u.nama) + ' bernilai ' + esc(u.nilai) + '. Atasan Divisi Technical menyetujui di tempat dengan kartunya sendiri, seperti di bank.</p>';
+        '<p class="lead">' + esc(u.nama) + ' bernilai ' + esc(u.nilai) + '. Atasan Divisi Technical menyetujui di tempat dengan kartunya sendiri, seperti di bank.</p>' +
+        '<p class="note">Atasan tidak di tempat? Permintaan bisa dikirim ke HP-nya, lalu diputuskan dari browser tanpa tempel kartu.</p>' +
+        '<button class="btn ghost big" type="button" data-act="kirim">Kirim ke HP atasan</button>';
+    } else if (s.step === 'jauh') {
+      h = '<span class="pill amber">Menunggu persetujuan lewat HP</span>' +
+        '<h1 tabindex="-1">Permintaan dikirim ke HP atasan</h1>' +
+        '<p class="lead">Atasan menerima link, membukanya di browser HP, masuk dengan PIN, lalu menyetujui atau menolak.</p>' +
+        '<p class="note">Barang belum boleh dibawa sampai disetujui. Peminjam tidak perlu menunggu di meja, karena hasilnya dikabarkan ke peminjam.</p>';
+      hp = '<div class="hp"><p class="hp-label">Yang tampil di HP atasan</p><div class="hp-body">' +
+        '<h2>Persetujuan pinjaman</h2>' +
+        '<p class="who">Masuk sebagai Atasan Divisi Technical, dengan PIN</p>' +
+        '<dl class="hp-rows">' +
+        '<div><dt>Peminjam</dt><dd>Andi</dd></div>' +
+        '<div><dt>Barang</dt><dd>' + esc(u.nama) + '</dd></div>' +
+        '<div><dt>Nilai</dt><dd>' + esc(u.nilai) + '</dd></div>' +
+        '<div><dt>Keperluan</dt><dd>' + esc(s.keperluan || 'Belum diisi') + '</dd></div>' +
+        '<div><dt>Batas kembali</dt><dd>' + esc(tgl(s.kembali)) + '</dd></div>' +
+        '</dl>' +
+        '<div class="hp-btns"><button class="btn no" type="button" data-act="tolakHp">Tolak</button>' +
+        '<button class="btn ok" type="button" data-act="setujuHp">Setujui</button></div>' +
+        '</div></div>';
+    } else if (s.step === 'ditolak') {
+      h = '<span class="tile red">' + IKON.tolak + '</span>' +
+        '<h1 tabindex="-1">Pinjaman ditolak</h1>' +
+        '<p class="lead ink">Atasan Divisi Technical menolak dari HP-nya. ' + esc(u.nama) + ' tetap di rak, dan penolakannya ikut tercatat.</p>' +
+        '<button class="btn primary" type="button" data-act="ulang">Transaksi berikutnya</button>';
     } else {
       var ringkas = pinjam()
         ? 'Andi meminjam ' + u.nama + ' untuk ' + (s.keperluan || 'keperluan yang belum diisi') + ', kembali paling lambat ' + tgl(s.kembali) + '.'
         : 'Andi mengembalikan ' + u.nama + '. Unit masuk antrean periksa.';
+      if (s.setuju) ringkas += s.cara === 'hp' ? ' Disetujui atasan dari HP-nya.' : ' Disetujui atasan dengan kartunya.';
       h = '<span class="tile green">' + IKON.cek + '</span>' +
         '<h1 tabindex="-1">Tersimpan</h1>' +
         '<p class="lead ink">' + esc(ringkas) + '</p>' +
         '<p class="note">Di sistem asli, layar ini kembali ke awal sendiri supaya transaksi berikutnya tidak tercatat atas nama orang sebelumnya.</p>' +
         '<button class="btn primary" type="button" data-act="ulang">Transaksi berikutnya</button>';
     }
-    el.layar.innerHTML = '<div class="stack">' + h + '</div>';
+    el.layar.innerHTML = hp
+      ? '<div class="duo"><div class="stack">' + h + '</div>' + hp + '</div>'
+      : '<div class="stack">' + h + '</div>';
   }
 
   function gambarAlat() {
@@ -298,9 +352,19 @@ h1:focus { outline: none; }
       scan: 'Di sistem asli QR barang di-scan. Di contoh ini, pilih salah satu barang.',
       isi: 'Langkah ini diisi di layar, tanpa alat. Ubah isian bila perlu, lalu tekan tombol biru.',
       kembali: 'Langkah ini cukup dikonfirmasi di layar, tanpa alat.',
-      setuju: 'Di sistem asli atasan menempelkan kartunya ke reader. Di contoh ini, tekan tombolnya.',
+      setuju: 'Di sistem asli atasan menempelkan kartunya ke reader. Di contoh ini, tekan tombolnya. Kalau atasan tidak di tempat, pakai tombol di layar.',
+      jauh: 'Tidak ada alat yang dipakai. Atasan memutuskan dari HP-nya, yang di contoh ini ditampilkan di layar.',
+      ditolak: 'Penolakan sudah tercatat. Coba lagi untuk melihat alur yang lain.',
       selesai: 'Transaksi sudah tercatat. Coba lagi dengan barang lain untuk melihat alur yang berbeda.'
     }[s.step];
+  }
+
+  function teksSetuju(ada) {
+    if (!ada) return 'Menunggu';
+    if (!butuhSetuju()) return 'Tidak perlu';
+    if (s.tolak) return 'Ditolak atasan, lewat HP';
+    if (s.setuju) return 'Atasan Divisi Technical, ' + (s.cara === 'hp' ? 'lewat HP' : 'dengan kartu');
+    return s.step === 'jauh' ? 'Menunggu atasan, lewat HP' : 'Menunggu atasan';
   }
 
   function gambarCatatan() {
@@ -311,10 +375,10 @@ h1:focus { outline: none; }
     var baris = [
       ['Peminjam', s.step !== 'awal' ? 'Andi, Divisi Technical' : 'Menunggu kartu', s.step !== 'awal'],
       ['Barang', ada ? u.nama + ' (' + u.kode.replace(/-/g, '\u2011') + ')' : 'Menunggu scan', ada],
-      ['Aksi', ada ? (p ? 'Pinjam' : 'Kembali') : 'Ditentukan sistem', ada],
+      ['Aksi', ada ? (p ? (s.tolak ? 'Pinjam, ditolak' : 'Pinjam') : 'Kembali') : 'Ditentukan sistem', ada],
       ['Keperluan', !ada ? 'Menunggu' : p ? (s.keperluan || 'Belum diisi') : 'Tidak perlu', ada && p && !!s.keperluan],
       ['Batas kembali', !ada ? 'Menunggu' : p ? tgl(s.kembali) : 'Tidak perlu', ada && p && !!s.kembali],
-      ['Persetujuan', !ada ? 'Menunggu' : !butuhSetuju() ? 'Tidak perlu' : s.setuju ? 'Atasan Divisi Technical' : 'Menunggu atasan', butuhSetuju() && s.setuju],
+      ['Persetujuan', teksSetuju(ada), butuhSetuju() && (s.setuju || s.tolak)],
       ['Status barang', !ada ? 'Menunggu' : selesai ? (p ? 'Dipinjam' : 'Diperiksa') : u.status, ada],
       ['Waktu simpan', s.waktu || 'Belum disimpan', !!s.waktu]
     ];
@@ -357,7 +421,10 @@ h1:focus { outline: none; }
       if (s.step !== 'isi' && s.step !== 'kembali') return;
       if (butuhSetuju()) s.step = 'setuju'; else simpanAkhir(false);
     },
-    atasan: function () { if (s.step === 'setuju') simpanAkhir(true); },
+    atasan: function () { if (s.step === 'setuju') { s.cara = 'kartu'; simpanAkhir(true); } },
+    kirim: function () { if (s.step === 'setuju') { s.cara = 'hp'; s.step = 'jauh'; } },
+    setujuHp: function () { if (s.step === 'jauh') simpanAkhir(true); },
+    tolakHp: function () { if (s.step === 'jauh') { s.tolak = true; s.step = 'ditolak'; s.waktu = sekarang(); } },
     ulang: function () { s = baru(); }
   };
 
